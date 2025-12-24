@@ -1,0 +1,20 @@
+# Flutter
+/build/
+/.dart_tool/
+/android/.gradle/
+/android/local.properties
+
+# Backend
+node_modules/
+.env
+bin/
+obj/
+
+# Database
+*.bak
+*.mdf
+*.ldf
+
+# IDE
+.idea/
+.vscode/
