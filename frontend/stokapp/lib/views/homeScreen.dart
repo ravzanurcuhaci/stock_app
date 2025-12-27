@@ -28,22 +28,32 @@ class HomeView extends StatelessWidget {
               children: [
                 /// 🔘 İkili Toggle Switch – FULL GENİŞLİK
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  child: ToggleSwitch(
-                    minWidth: double.infinity,
-                    cornerRadius: 20,
-                    activeBgColor: const [Color.fromARGB(255, 30, 107, 69)],
-                    activeFgColor: Colors.white,
-                    inactiveBgColor: Colors.grey.shade300,
-                    inactiveFgColor: Colors.black87,
-                    totalSwitches: 2, // 🔥 3 OLMAK ZORUNDA
-                    initialLabelIndex: vm.selectedIndex,
-                    labels: const ['Barkod Tarama', 'Ürün Listeleme'],
-                    animationDuration: 150,
-                    onToggle: (index) {
-                      if (index != null) {
-                        vm.changeIndex(index);
-                      }
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final width = constraints.maxWidth;
+
+                      return SizedBox(
+                        width: width,
+                        child: ToggleSwitch(
+                          minWidth: (width / 2) - 2, // 🔥 KRİTİK SATIR
+                          cornerRadius: 20,
+                          activeBgColor: const [
+                            Color.fromARGB(255, 30, 107, 69)
+                          ],
+                          activeFgColor: Colors.white,
+                          inactiveBgColor: Colors.grey.shade300,
+                          inactiveFgColor: Colors.black87,
+                          totalSwitches: 2,
+                          initialLabelIndex: vm.selectedIndex,
+                          labels: const ['Barkod Tarama', 'Ürün Listeleme'],
+                          animationDuration: 150,
+                          onToggle: (index) {
+                            if (index != null) vm.changeIndex(index);
+                          },
+                        ),
+                      );
                     },
                   ),
                 ),

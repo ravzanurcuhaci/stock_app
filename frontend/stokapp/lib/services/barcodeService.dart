@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:stokapp/models/productModel.dart';
 
 class Barcodeservice {
-  final String apiUrl = "http://10.0.2.2:3000/api";
+  final String apiUrl = "http://172.20.10.6:3000/api";
   Future<Productmodel> fetchProductByBarcode(String barcode) async {
     final url = Uri.parse("$apiUrl/barcode/$barcode");
 

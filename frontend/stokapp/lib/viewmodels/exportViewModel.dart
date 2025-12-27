@@ -1,53 +1,75 @@
 import 'package:excel/excel.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
+import 'package:stokapp/utils/excel_helper.dart';
 
 import 'package:stokapp/models/productModel.dart';
+import 'dart:io';
+import 'package:excel/excel.dart';
 
-Future<void> exportProductsToExcel(List<Productmodel> products) async {
+import 'package:excel/excel.dart';
+import 'dart:io';
+
+Future<File> createExcelFile(List<Map<String, dynamic>> data) async {
+  // 📊 EXCEL OLUŞTUR
   final excel = Excel.createExcel();
   final sheet = excel['Ürünler'];
 
+  // 🔹 BAŞLIKLAR
   sheet.appendRow([
-    TextCellValue('Ürün Adı'),
-    TextCellValue('Barkod Numarası'),
-    TextCellValue('Stok Kodu'),
-    TextCellValue('Fiyat'),
-    TextCellValue('Stok Miktarı'),
+    'Ürün Adı',
+    'Barkod Numarası',
+    'Stok Kodu',
+    'Fiyat',
+    'Stok Miktarı',
   ]);
 
-  for (var p in products) {
+  // 🔹 SATIRLAR
+  for (final item in data) {
     sheet.appendRow([
-      TextCellValue(p.ProductName),
-      TextCellValue(p.BarcodeNo ?? ''),
-      TextCellValue(p.StockCode),
-      DoubleCellValue(p.Price),
-      TextCellValue(p.Stock ?? ''),
+      item['ProductName']?.toString() ?? '',
+      item['BarcodeNo']?.toString() ?? '',
+      item['StockCode']?.toString() ?? '',
+      double.tryParse(item['Price']?.toString() ?? '0') ?? 0,
+      item['Stock']?.toString() ?? '',
     ]);
   }
 
   final bytes = excel.encode();
   if (bytes == null) {
-    throw Exception("Excel oluşturulamadı");
+    throw Exception('Excel oluşturulamadı');
   }
 
-  final dir = Directory('/storage/emulated/0/Download');
-  final file = File('${dir.path}/urun_listesi2.xlsx');
+  // 📁 ANDROID "İndirilenler" KLASÖRÜ
+  final downloadDir = Directory('/storage/emulated/0/Download');
 
+  if (!downloadDir.existsSync()) {
+    downloadDir.createSync(recursive: true);
+  }
+
+  final file = File('${downloadDir.path}/urun_listesi.xlsx');
+
+  // 💾 DOSYAYA YAZ
   await file.writeAsBytes(bytes, flush: true);
+
+  return file;
 }
 
-Future<void> exportProductsToTxt(List<Productmodel> products) async {
+Future<File> exportProductsToTxt(List<Productmodel> products) async {
+  final downloadDir = Directory('/storage/emulated/0/Download');
+  final path = '${downloadDir!.path}/urun_listesi.txt';
+
+  final file = File(path);
+
   final buffer = StringBuffer();
+  buffer.writeln('Ürün Adı | Barkod | Stok Kodu | Fiyat | Stok');
 
   for (var p in products) {
     buffer.writeln(
-      '${p.ProductName} | ${p.BarcodeNo} | ${p.StockCode} | ${p.Price} TL | Stok: ${p.Stock}',
+      '${p.ProductName} | ${p.BarcodeNo ?? ''} | ${p.StockCode} | ${p.Price} | ${p.Stock}',
     );
   }
 
-  final dir = Directory('/storage/emulated/0/Download');
-  final file = File('${dir.path}/urun_listesi.txt');
-
   await file.writeAsString(buffer.toString(), flush: true);
+  return file;
 }

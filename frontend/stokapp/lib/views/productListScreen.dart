@@ -70,11 +70,28 @@ class _ProductlistscreenState extends State<Productlistscreen> {
               label: Text("Excel'e Aktar"),
               onPressed: () async {
                 final vm = context.read<BarcodeViewModel>();
-                await exportProductsToExcel(vm.productList);
 
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text("Excel dosyası oluşturuldu")),
-                );
+                final data = vm.getProductsForExcel();
+
+                final path = await createExcelFile(data);
+
+                if (!mounted) return;
+
+                if (path != null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Excel oluşturuldu: Download klasörü"),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Excel oluşturulamadı"),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
               },
             ),
             ElevatedButton.icon(

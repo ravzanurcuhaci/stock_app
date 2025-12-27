@@ -77,6 +77,18 @@ class BarcodeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  List<Map<String, dynamic>> getProductsForExcel() {
+    return productList.map((p) {
+      return {
+        'ProductName': p.ProductName,
+        'BarcodeNo': p.BarcodeNo,
+        'StockCode': p.StockCode,
+        'Price': p.Price,
+        'Stock': p.Stock,
+      };
+    }).toList();
+  }
+
   void clearProduct() {
     product = null;
     notifyListeners();

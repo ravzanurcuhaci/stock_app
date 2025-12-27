@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:stokapp/viewmodels/barcodeViewModel.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
 
 class BarcodeScanPage extends StatefulWidget {
   @override
@@ -13,11 +12,9 @@ class _BarcodeScanPageState extends State<BarcodeScanPage> {
   final TextEditingController _barcodeController = TextEditingController();
   final TextEditingController _stockController = TextEditingController();
   bool showScanner = false;
-  final MobileScannerController controller = MobileScannerController();
-
   @override
   void dispose() {
-    controller.dispose();
+    //  controller.dispose();
     _barcodeController.dispose();
     _stockController.dispose();
     super.dispose();
@@ -37,9 +34,6 @@ class _BarcodeScanPageState extends State<BarcodeScanPage> {
           children: [
             Row(
               children: [
-                // TEXT
-
-                // TEXTFIELD
                 Expanded(
                   child: TextField(
                     controller: _barcodeController,
@@ -55,23 +49,23 @@ class _BarcodeScanPageState extends State<BarcodeScanPage> {
                           });
                         },
                       ),
-
                       suffixIcon: IconButton(
-                        icon: const Icon(Icons.search),
-                        onPressed: () async {
-                          final code = _barcodeController.text.trim();
-                          if (code.isEmpty) return;
-
-                          setState(() => showScanner = false);
-
-                          await vm.fetchProduct(code);
-                        },
+                        icon: const Icon(Icons.refresh),
+                        onPressed: () => _resetPage(vm),
                       ),
-
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
+                    onChanged: (value) {
+                      final code = value.replaceAll(RegExp(r'\D'), '');
+
+                      if (!isScanning) return;
+
+                      if (code.length >= 12) {
+                        _handleBarcode(code, vm);
+                      }
+                    },
                     onSubmitted: (value) async {
                       if (value.trim().isEmpty) return;
 
@@ -90,40 +84,6 @@ class _BarcodeScanPageState extends State<BarcodeScanPage> {
               ],
             ),
             SizedBox(height: 20),
-            if (showScanner)
-              Expanded(
-                flex: 3,
-                child: MobileScanner(
-                  controller: controller,
-                  onDetect: (capture) async {
-                    if (!isScanning) return;
-
-                    isScanning = false;
-
-                    final code = capture.barcodes.first.rawValue;
-                    if (code != null) {
-                      controller.stop(); // 🔴 BURASI OK
-
-                      _barcodeController.text = code;
-
-                      final errorMessage = await vm.fetchProduct(code);
-
-                      setState(() {
-                        showScanner = false; // kamera kapanır
-                      });
-
-                      if (errorMessage != null && mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(errorMessage),
-                            backgroundColor: Colors.red,
-                          ),
-                        );
-                      }
-                    }
-                  },
-                ),
-              ),
             Expanded(
               flex: 2,
               child: Container(
@@ -277,6 +237,57 @@ class _BarcodeScanPageState extends State<BarcodeScanPage> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Future<void> _handleBarcode(String code, BarcodeViewModel vm) async {
+    if (!isScanning) return;
+
+    isScanning = false;
+
+    setState(() {
+      _barcodeController.text = code;
+      showScanner = false;
+    });
+
+    // ✅ OKUNDU BİLGİSİ
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Barkod okundu"),
+          backgroundColor: Colors.green,
+          duration: Duration(seconds: 1),
+        ),
+      );
+    }
+
+    final errorMessage = await vm.fetchProduct(code);
+
+    if (errorMessage != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMessage),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  void _resetPage(BarcodeViewModel vm) {
+    setState(() {
+      isScanning = true;
+      showScanner = false;
+      _barcodeController.clear();
+      _stockController.clear();
+    });
+
+    vm.clearProduct();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text("Sayfa sıfırlandı"),
+        duration: Duration(seconds: 1),
       ),
     );
   }
