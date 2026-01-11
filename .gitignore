@@ -18,3 +18,34 @@ obj/
 # IDE
 .idea/
 .vscode/
+# Flutter
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.dart_tool/
+.packages
+.pub-cache/
+.idea/
+.vscode/
+
+# Android
+/android/.gradle/
+/android/app/build/
+/android/.idea/
+*.iml
+
+# iOS
+/ios/Pods/
+/ios/Runner.xcworkspace/
+/ios/Flutter/Flutter.podspec
+/ios/Flutter/Generated.xcconfig
+
+# Node.js / backend
+node_modules/
+npm-debug.log
+yarn-error.log
+.env
+
+# Docker
+**/docker-compose.override.yml
+**/Dockerfile.dev
